@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   > `@grant GM_getValue` + `@grant GM_setValue`. Bumping `@version` without
   > that switch would ship a cache that silently never persists.
 
-## [1.0.0] - 2026-12-09
+## [1.0.0] - 2026-12-10
 
 ### Added
 
