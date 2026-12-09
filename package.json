@@ -1,0 +1,14 @@
+{
+  "name": "github-repo-created-date",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Userscript that displays a GitHub repository's creation date next to its name.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint github-repo-created-date.user.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0"
+  }
+}
