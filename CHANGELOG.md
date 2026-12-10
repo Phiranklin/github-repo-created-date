@@ -15,6 +15,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   > `@grant GM_getValue` + `@grant GM_setValue`. Bumping `@version` without
   > that switch would ship a cache that silently never persists.
 
+## [1.0.1] - 2026-12-10
+
+### Changed
+
+- The release workflow now only publishes for `vMAJOR.MINOR.PATCH` tags. The
+  tag filter was widened to `v*.*.*` and a strict SemVer check runs before
+  anything is published, so tags like `v-test` or `v1.0` can no longer create
+  a release.
+- Release notes are now taken from this file's section for the released
+  version, followed by a full commit-log link, instead of a bare
+  "Full Changelog" pointer. When no matching section exists the workflow
+  falls back to GitHub-generated notes.
+- Both READMEs link the Greasy Fork listing and document the maintainer
+  publishing flow (webhook or manual update).
+
+### Notes
+
+- No userscript code changed in this release. `@version` was bumped so the
+  version number stays in step with the git tag.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added

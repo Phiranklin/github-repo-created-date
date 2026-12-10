@@ -1,6 +1,6 @@
 {
   "name": "github-repo-created-date",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Userscript that displays a GitHub repository's creation date next to its name.",
   "type": "module",

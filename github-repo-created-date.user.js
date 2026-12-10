@@ -2,7 +2,7 @@
 // @name         GitHub Repository Creation Date
 // @name:zh-CN   GitHub 仓库创建日期
 // @namespace    https://github.com/Phiranklin/github-repo-created-date
-// @version      1.0.0
+// @version      1.0.1
 // @description  Display a GitHub repository's creation date next to its name.
 // @description:zh-CN  在 GitHub 仓库名称旁显示该仓库的创建日期
 // @author       Phiranklin
