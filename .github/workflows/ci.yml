@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    # Coarse filter only: require at least MAJOR.MINOR.PATCH shape.
+    # The authoritative check is the SemVer regex inside the release job.
+    tags: ['v*.*.*']
   pull_request:
 
 permissions:
@@ -11,7 +13,7 @@ permissions:
 
 jobs:
   lint:
-    # Skip on tag pushes; the release job does its own gatekeeping.
+    # Lint runs for branch pushes and PRs, never for tags.
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     steps:
@@ -32,6 +34,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify the tag is SemVer
+        run: |
+          set -eu
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "tag=$GITHUB_REF_NAME version=$TAG_VERSION"
+          if ! printf '%s' "$TAG_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Tag '$GITHUB_REF_NAME' is not vMAJOR.MINOR.PATCH. No release created."
+            exit 1
+          fi
+
       - name: Verify @version matches the git tag
         # The userscript updater only compares @version numerically. If a tag is
         # pushed without bumping @version, every installed user silently stays
@@ -47,11 +59,47 @@ jobs:
             exit 1
           fi
 
+      - name: Build release notes from CHANGELOG
+        run: |
+          set -eu
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+
+          # Take the body of "## [x.y.z]" up to the next "## [" heading.
+          awk -v needle="## [$TAG_VERSION]" '
+            index($0, needle) == 1 { found = 1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' CHANGELOG.md | sed '/./,$!d' > release-body.md || true
+
+          if [ -s release-body.md ]; then
+            {
+              echo
+              echo "---"
+              echo
+              echo "**Full commit log**: https://github.com/${GITHUB_REPOSITORY}/commits/${GITHUB_REF_NAME}"
+            } >> release-body.md
+            echo "notes-source=changelog"
+          else
+            echo "No CHANGELOG section for $TAG_VERSION; falling back to commit notes." >&2
+            echo "notes-source=generated"
+          fi
+
+          echo "----- release-body.md -----"
+          cat release-body.md
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            ./github-repo-created-date.user.js \
-            --title "$GITHUB_REF_NAME" \
-            --generate-notes
+          set -eu
+          if [ -s release-body.md ]; then
+            gh release create "$GITHUB_REF_NAME" \
+              ./github-repo-created-date.user.js \
+              --title "$GITHUB_REF_NAME" \
+              --notes-file release-body.md
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              ./github-repo-created-date.user.js \
+              --title "$GITHUB_REF_NAME" \
+              --generate-notes
+          fi
