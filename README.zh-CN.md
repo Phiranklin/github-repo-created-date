@@ -23,11 +23,9 @@
 2. 从下面两个渠道之一安装脚本。
 3. 打开任意一个公开仓库页面，创建日期会出现在仓库名旁。
 
-### 渠道 A —— Greasy Fork
+### 渠道 A —— Greasy Fork（推荐）
 
-在 [Greasy Fork](https://greasyfork.org/) 搜索 **GitHub Repository Creation Date**。从该站安装的脚本由 Greasy Fork 自己负责更新。
-
-> 首个版本发布后会补上 Greasy Fork 链接。在此之前请用渠道 B。
+从 [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610082-github-repository-creation-date) 安装。从该站安装的脚本由 Greasy Fork 自己负责更新。
 
 ### 渠道 B —— GitHub（源码直装）
 
@@ -51,6 +49,17 @@
 - **匿名 GitHub API 每小时每 IP 只允许 60 次请求。** v1.0.0 按既定决策不做缓存，所以密集浏览仓库页可能耗尽额度，此时标签显示 `created at unavailable`。
 - 仓库名来自一个 GitHub 特定的 meta 标签。若 GitHub 删除或重命名它，脚本会静默不动作——这是有意的：脚本绝不能弄坏页面。
 - 创建日期是一个“某一刻的事实”，永远不会变，所以缓存下来的值也不会过期。缓存是下一版最自然的功能。
+
+## 发布流程（维护者用）
+
+Greasy Fork 没有写操作 API。脚本列表靠**GitHub webhook** 触发更新——GF 收到推送通知后自己去拉新代码：
+
+1. Greasy Fork → 你的用户页 → Webhook info（需登录）拿到 URL 和 secret。
+2. GitHub 仓库 → Settings → Webhooks → Add webhook → 填入 URL 与 secret，
+   内容类型选 `application/json`，事件勾选 **push** 和 **release**。
+3. 改 `@version`、推送、打 tag —— GF 会自动取到新版本。
+
+若未配置 webhook，列表只能手动更新：GF 脚本页 → "更新" → 粘贴新源码。
 
 ## 维护备忘
 

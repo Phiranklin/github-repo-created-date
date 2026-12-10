@@ -23,11 +23,9 @@ A lightweight userscript that displays a repository's **creation date** next to 
 2. Install the script from one of the two channels below.
 3. Open any public repository on GitHub. The creation date appears next to the repository name.
 
-### Channel A — Greasy Fork
+### Channel A — Greasy Fork (recommended)
 
-Search for **GitHub Repository Creation Date** on [Greasy Fork](https://greasyfork.org/). Scripts installed from there are updated by Greasy Fork itself.
-
-> The Greasy Fork listing is added when the first version is published. Until then, use Channel B.
+Install from [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610082-github-repository-creation-date). Scripts installed from there are updated by Greasy Fork itself.
 
 ### Channel B — GitHub (raw)
 
@@ -51,6 +49,19 @@ No build step, no bundler, no `dist/`. The file you install is the file you audi
 - **The anonymous GitHub API allows 60 requests per hour per IP.** v1.0.0 has no cache by design, so heavy browsing of repository pages can exhaust the quota; the label then reads `created at unavailable`.
 - The repository name is read from a GitHub-specific meta tag. If GitHub removes or renames it, the script silently does nothing — by design, it must never break the page.
 - The creation date is a point-in-time fact and is never re-checked, so a cached value would never go stale. Caching is the natural next feature.
+
+## Publishing (for the maintainer)
+
+Greasy Fork has no write API. The listing is updated by pushing a **GitHub webhook**
+to Greasy Fork, which then pulls the new code by itself:
+
+1. Greasy Fork → your user page → Webhook info (sign-in required) for the URL and secret.
+2. GitHub repo → Settings → Webhooks → Add webhook → paste the URL and secret,
+   content type `application/json`, events: **push** and **release**.
+3. Bump `@version`, push, tag — Greasy Fork picks up the new version.
+
+If the webhook is not configured, the listing must be updated by hand:
+Greasy Fork → the script → "Update" → paste the new source.
 
 ## Maintenance note
 
